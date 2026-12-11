@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125" width="900" height="1125">
+<defs>
+  <linearGradient id="bg91" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F9F3F8"/><stop offset="1" stop-color="#E0D0B7"/></linearGradient>
+  <radialGradient id="glow91" cx="0.4" cy="0.25" r="0.8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sheen91" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>
+  <filter id="soft91" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="22"/></filter>
+  <filter id="g91"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" seed="5"/><feColorMatrix type="saturate" values="0"/></filter>
+</defs>
+<rect width="100%" height="100%" fill="url(#bg91)"/>
+<rect width="100%" height="100%" fill="url(#glow91)"/>
+<g transform="translate(300,330) rotate(-8)">
+          <pattern id="p120" width="16" height="16" patternUnits="userSpaceOnUse">
+          <rect width="16" height="16" fill="#DCC6B0"/>
+          <g stroke="#5E5358" stroke-width="2.4" opacity=".32"><path d="M0 4H16M0 12H16"/></g>
+          <g stroke="#5E5358" stroke-width="2.4" opacity=".22"><path d="M4 0V16M12 0V16"/></g></pattern>
+          <rect x="-229.0" y="-190.1" width="470" height="404.2" rx="6" fill="#4B4448" opacity=".18" filter="url(#soft91)"/>
+          <rect x="-235.0" y="-202.1" width="470" height="404.2" rx="6" fill="#DCC6B0"/>
+          <rect x="-235.0" y="-202.1" width="470" height="404.2" rx="6" fill="url(#p120)" opacity=".95"/>
+          <rect x="-235.0" y="-202.1" width="470" height="404.2" rx="6" fill="url(#sheen91)" opacity=".5"/>
+          <rect x="-221.0" y="-188.1" width="442" height="376.2" rx="4" fill="none" stroke="#5E5358" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 8"/>
+        </g><g transform="translate(520,470) rotate(6)">
+          <pattern id="p124" width="52" height="52" patternUnits="userSpaceOnUse">
+          <rect width="52" height="52" fill="#B6D7CC"/>
+          <g stroke="#4F7E73" stroke-width="6" opacity=".45" fill="none"><path d="M0 26 L13 13 L26 26 L39 13 L52 26"/><path d="M0 52 L13 39 L26 52 L39 39 L52 52"/></g></pattern>
+          <rect x="-254.0" y="-211.6" width="520" height="447.2" rx="6" fill="#4B4448" opacity=".18" filter="url(#soft91)"/>
+          <rect x="-260.0" y="-223.6" width="520" height="447.2" rx="6" fill="#B6D7CC"/>
+          <rect x="-260.0" y="-223.6" width="520" height="447.2" rx="6" fill="url(#p124)" opacity=".95"/>
+          <rect x="-260.0" y="-223.6" width="520" height="447.2" rx="6" fill="url(#sheen91)" opacity=".5"/>
+          <rect x="-246.0" y="-209.6" width="492" height="419.2" rx="4" fill="none" stroke="#4F7E73" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 8"/>
+        </g><g transform="translate(380,760) rotate(-3)">
+          <pattern id="p124" width="38" height="38" patternUnits="userSpaceOnUse">
+          <rect width="38" height="38" fill="#F0C7BE"/>
+          <g stroke="#8A6A78" stroke-width="4" opacity=".4" fill="none"><path d="M0 19H38M19 0V38"/><rect x="5" y="5" width="28" height="28" rx="3"/></g></pattern>
+          <rect x="-224.0" y="-185.79999999999998" width="460" height="395.59999999999997" rx="6" fill="#4B4448" opacity=".18" filter="url(#soft91)"/>
+          <rect x="-230.0" y="-197.79999999999998" width="460" height="395.59999999999997" rx="6" fill="#F0C7BE"/>
+          <rect x="-230.0" y="-197.79999999999998" width="460" height="395.59999999999997" rx="6" fill="url(#p124)" opacity=".95"/>
+          <rect x="-230.0" y="-197.79999999999998" width="460" height="395.59999999999997" rx="6" fill="url(#sheen91)" opacity=".5"/>
+          <rect x="-216.0" y="-183.79999999999998" width="432" height="367.59999999999997" rx="4" fill="none" stroke="#8A6A78" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 8"/>
+        </g>
+<g filter="url(#g91)" opacity="0.14" style="mix-blend-mode:multiply"><rect width="100%" height="100%"/></g>
+</svg>

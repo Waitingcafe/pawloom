@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125" width="900" height="1125">
+<defs>
+  <linearGradient id="bg93122" x1="0" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#FDF7F3"/><stop offset="1" stop-color="#F0E1D6"/>
+  </linearGradient>
+  <radialGradient id="glow93122" cx="0.45" cy="0.28" r="0.8">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="sheen93122" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+    <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    <stop offset="1" stop-color="#3A3532" stop-opacity="0.10"/>
+  </linearGradient>
+  <filter id="soft93122" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="24"/>
+  </filter>
+  <filter id="grain93122">
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" seed="11"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+</defs>
+<rect width="900" height="1125" fill="url(#bg93122)"/>
+<rect width="900" height="1125" fill="url(#glow93122)"/>
+<pattern id="p93122" width="40" height="40" patternUnits="userSpaceOnUse">
+          <rect width="40" height="40" fill="#B0D3C7"/>
+          <rect width="16.8" height="40" fill="#4F7E73" opacity="0.55"/></pattern>
+<ellipse cx="460" cy="807" rx="290" ry="40" fill="#4B4448" opacity="0.3" filter="url(#soft93122)"/>
+<g transform="translate(450,555) rotate(-7)">
+  <rect x="-290.0" y="-205.0" width="580" height="410" rx="26" fill="#B0D3C7"/>
+  <rect x="-290.0" y="-205.0" width="580" height="410" rx="26" fill="url(#p93122)" opacity="0.95"/>
+  <rect x="-290.0" y="-205.0" width="580" height="410" rx="26" fill="url(#sheen93122)" opacity="0.5"/>
+  <rect x="-290.0" y="-205.0" width="580" height="410" rx="26" fill="none" stroke="#4F7E73" stroke-opacity="0.55" stroke-width="3.5"/>
+  <rect x="-264.0" y="-179.0" width="528" height="358" rx="14" fill="none"
+        stroke="#4F7E73" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+  <g stroke="#4F7E73" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"><path d="M-280.0 203.0 v18" /><path d="M-270.0 203.0 v18" /><path d="M-260.0 203.0 v18" /><path d="M-250.0 203.0 v18" /><path d="M-240.0 203.0 v18" /><path d="M-230.0 203.0 v18" /><path d="M-220.0 203.0 v18" /><path d="M-210.0 203.0 v18" /></g>
+  <g transform="translate(-4,-6) scale(1.2)" fill="#4F7E73" opacity="0.92">
+      <ellipse cx="-31" cy="-22" rx="15" ry="18" transform="rotate(-18 -31 -22)"/>
+      <ellipse cx="-9" cy="-36" rx="14" ry="17" transform="rotate(-6 -9 -36)"/>
+      <ellipse cx="17" cy="-36" rx="14" ry="17" transform="rotate(6 17 -36)"/>
+      <ellipse cx="37" cy="-18" rx="14" ry="17" transform="rotate(20 37 -18)"/>
+      <path d="M-41 10 C -41 -4 -29 -12 -15 -14 C 0 -16 14 -12 24 -4 C 36 6 41 22 31 34 C 21 46 -3 50 -19 42 C -33 35 -41 24 -41 10 Z"/>
+    </g>
+</g>
+<g filter="url(#grain93122)" opacity="0.13" style="mix-blend-mode:multiply"><rect width="900" height="1125"/></g>
+</svg>

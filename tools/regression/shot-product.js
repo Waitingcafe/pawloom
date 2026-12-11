@@ -1,0 +1,34 @@
+const { spawn } = require("child_process"); const fs=require("fs");
+const CHROME="/Applications/GPT Chrome.app/Contents/MacOS/GptBrowser";
+const chrome=spawn(CHROME,["--headless=new","--disable-gpu","--no-sandbox","--remote-debugging-port=9397",
+  "--window-size=1440,900","--user-data-dir=/tmp/cdp_pd3","about:blank"],{stdio:"ignore"});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+  await sleep(5000);
+  const list=await (await fetch("http://127.0.0.1:9397/json")).json();
+  const page=list.find(t=>t.type==="page");
+  const ws=new WebSocket(page.webSocketDebuggerUrl);
+  let id=0;const pend={};
+  const send=(m,p={})=>new Promise(res=>{const i=++id;pend[i]=res;ws.send(JSON.stringify({id:i,method:m,params:p}));});
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pend[m.id]){pend[m.id](m.result);pend[m.id]=null;}};
+  await new Promise(r=>ws.onopen=r);
+  await send("Page.enable");
+  const SITE = process.env.PL_SITE || "http://localhost:8931";
+  const SHARECODE = process.env.PL_SHARECODE || "";
+  await send("Page.navigate",{url:`${SITE}/product.html?id=monstera-mat&sharecode=${SHARECODE}`});
+  await sleep(8000);
+  const q=async e=>(await send("Runtime.evaluate",{expression:e,returnByValue:true})).result.value;
+  await q(`document.querySelectorAll('[data-close-promo],.promo__close,.modal__scrim').forEach(e=>e.click())`);
+  await sleep(1200);
+  const imgInfo = await q(`(()=>{const i=document.querySelector('.pdp__main img'); if(!i) return 'no img';
+    const r=i.getBoundingClientRect(); return JSON.stringify({src:i.getAttribute('src'), w:Math.round(r.width), h:Math.round(r.height), natural:i.naturalWidth, complete:i.complete});})()`);
+  console.log("主图状态:", imgInfo);
+  console.log("缩略图:", await q(`(()=>{const t=document.querySelector('.pdp__thumbs'); if(!t) return '无容器';
+    const r=t.getBoundingClientRect(); const im=t.querySelector('img'); const ri=im&&im.getBoundingClientRect();
+    const cs=im?getComputedStyle(im):null;
+    return JSON.stringify({容器:[Math.round(r.width),Math.round(r.height)], 图:ri?[Math.round(ri.width),Math.round(ri.height)]:null, opacity:cs&&cs.opacity, display:cs&&cs.display, natural:im&&im.naturalWidth});})()`));
+  const shot=await send("Page.captureScreenshot",{format:"png"});
+  fs.writeFileSync("/tmp/v_pdp3.png",Buffer.from(shot.data,"base64"));
+  console.log("已截图");
+  ws.close();chrome.kill("SIGKILL");process.exit(0);
+})();

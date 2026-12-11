@@ -1,0 +1,176 @@
+/* PawLoom theme 09 — 藕粉暖墙 / DUSTY ROSE
+   Sampled from the reference photograph: the wall behind the models is #E0AFA4,
+   the blush prop wall #F3CCC9, the teal block #66A8A0, the caption band #FAF0EF.
+   底 #FBF2F0 · 面 #FFFDFC · 墨 #3A3230 · 藕粉 #E0AFA4 · 深藕 #96584E · 青绿 #43705F */
+
+:root {
+  /* paper — rose white */
+  --bone: #F0D3CC;
+  --paper: #FFFDFC;
+  --cream: #FEF9F7;
+  --linen: #F6E4DE;
+  --sand: #F6E4DE;
+
+  /* structure — warm charcoal */
+  --ink: #3A3230;
+  --ink-soft: #4C4340;
+  --muted: #665450;
+  --line: #E4C8C0;
+  --line-soft: #EFDAD4;
+
+  /* the rose family, from the photograph's wall */
+  --clay: #874A40;
+  --on-accent: #FFFDFC;
+  --clay-soft: #B87A6E;
+  --cherry: #874A40;
+  --on-cherry: #FFFDFC;
+  --harbor: #43705F;
+  --sage: #43705F;
+  --on-sage: #FFFDFC;
+  --dune: #EDE2D6;
+  --on-badge: #3A3230;
+
+  /* dark band */
+  --band: #3A3230;
+  --on-band: #FDF7F4;
+
+  /* tints */
+  --pink: #E0AFA4;
+  --pink-soft: #F6E1DB;
+  --blush: #F3CCC9;
+  --mint: #B7D8CE;
+  --mint-soft: #E4F0EC;
+  --beige: #EDE2D6;
+  --lilac: #EFD9D1;
+}
+
+/* cream at the top, blush at the foot */
+body {
+  background-color: #F0D3CC;
+  background-image: linear-gradient(180deg, #EFCFC7 0px, #F3DAD3 46%, #F9EAE5 100%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* surfaces */
+.section { background: transparent; }
+.section--paper { background: #FFFDFB; }
+.section--sand { background: #FBF0EC; }
+.marquee {
+  background: #FFF8F5;
+  border-color: rgba(58, 53, 50, .09);
+}
+.marquee span { color: #5B443F; }
+.marquee svg { opacity: .4; }
+
+/* chrome */
+.site-head { background: rgba(255, 253, 251, .92); backdrop-filter: blur(14px) saturate(1.1); }
+.site-head.is-stuck { background: rgba(255, 253, 251, .95); border-bottom-color: #F4E5DF; }
+.announce { background: var(--ink); color: #FDF7F2; }
+
+/* hero */
+.hero { background: transparent; }
+.hero__media--art {
+  background: linear-gradient(180deg, #E9C3BB 0%, #F4DCD6 100%);
+}
+.hero__media--art img {
+  filter: none;
+  border: 1px solid #F0DFD8;
+  box-shadow: 0 40px 90px -60px rgba(120, 70, 60, .34);
+  border-radius: 10px;
+}
+.hero h1 { font-weight: 500; letter-spacing: -.035em; }
+.hero h1 em { color: var(--clay); }
+.hero__sub { color: var(--muted); }
+.hero__tag {
+  background: #FFFDFB;
+  border: 1px solid #F4E5DF;
+  box-shadow: 0 18px 40px -30px rgba(120, 70, 60, .42);
+}
+.hero__tag .dot { background: #8FBFB4; }
+
+/* buttons */
+.btn { border-radius: 8px; }
+.btn--ink { background: var(--ink); border-color: var(--ink); color: #FDF7F2; }
+.btn--ink:hover { background: var(--clay); border-color: var(--clay); box-shadow: 0 12px 26px -16px rgba(120, 60, 50, .5); }
+.btn--ghost { border-color: rgba(58, 53, 50, .24); }
+.btn--ghost:hover { background: var(--pink-soft); border-color: var(--pink); }
+.btn--light { border-color: rgba(253, 247, 242, .45); color: #FDF7F2; }
+.btn--light:hover { background: #FDF7F2; color: var(--ink); border-color: #FDF7F2; }
+
+/* cards & tiles */
+.card__media { border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(58, 50, 48, .07); }
+.card__media .badge { background: #FFFDFB; color: var(--ink); }
+.card__media .badge--sale { background: var(--clay); color: #FFFDFB; }
+.card__media .badge--sold { background: var(--ink); color: #FFFDFB; }
+.card__quick { border-radius: 999px; }
+.card__quick:hover { background: var(--ink); color: #FDF7F2; }
+
+/* category blocks */
+.cat img { filter: none; opacity: 1; mix-blend-mode: multiply; }
+.cat__body {
+  background: rgba(255, 253, 251, .95);
+  border: 1px solid #F4E5DF;
+  border-radius: 8px;
+}
+
+/* panels */
+.quote, .summary, .order-card, .upsell-strip {
+  background: #FFFDFB;
+  border-color: #F4E5DF;
+}
+.quote { border-radius: 10px; }
+.stars span.on, .quote__stars { color: #C08477; }
+
+/* dark band */
+.section--ink { background: #3A3532; color: #FDF7F2; }
+.section--ink .eyebrow { color: rgba(253, 247, 242, .62); }
+.section--ink .muted, .section--ink p { color: rgba(253, 247, 242, .74); }
+.section--ink h2, .section--ink strong { color: #FFFFFF; }
+.section--ink .step { border-color: rgba(253, 247, 242, .18); }
+.section--ink .step .num { color: rgba(253, 247, 242, .55); }
+.section--ink .btn--light { border-color: rgba(255, 255, 255, .5); color: #fff; }
+.section--ink .btn--light:hover { background: var(--pink); color: var(--ink); border-color: var(--pink); }
+.section--ink .custom-band__tag { background: #FFFDFB; color: var(--ink); }
+.section--ink .custom-band__tag strong { color: var(--ink); }
+.section--ink .custom-band__tag .fine,
+.section--ink .custom-band__tag .eyebrow { color: var(--muted); }
+
+/* footer */
+.site-foot { background: #3A3532; color: #FDF7F2; }
+.site-foot .eyebrow, .site-foot .fine, .foot__brand,
+.foot__policies, .foot__policies a { color: rgba(253, 247, 242, .66); }
+.foot__col a { color: rgba(253, 247, 242, .92); }
+.foot__top { border-bottom-color: rgba(253, 247, 242, .18); }
+.news-form { border-bottom-color: rgba(253, 247, 242, .35); }
+.news-form input { color: #FDF7F2; }
+.news-form .btn { background: var(--pink); color: var(--ink); border-color: var(--pink); }
+.news-form .btn:hover { background: #FFFDFB; color: var(--ink); }
+.foot__brand .brand__mark { color: #FDF7F2; }
+
+/* drawers & modals */
+.drawer, .nav-drawer, .search-panel, .modal__box, .promo { background: #FFFDFB; }
+.drawer__foot { background: #FFF8F5; }
+.promo__art { background: var(--pink-soft); }
+.ship-bar__track span { background: #8FBFB4; }
+.ship-bar__msg.is-win { color: var(--sage); }
+.trust-list svg, .badge-dot { color: var(--sage); }
+.badge-dot { background: var(--sage); }
+.tl.is-on .tl__dot { background: #8FBFB4; box-shadow: 0 0 0 4px rgba(143, 191, 180, .18); }
+.thanks__badge { background: var(--mint); color: #2C4A41; }
+.pill.is-on { background: var(--ink); color: #FDF7F2; border-color: var(--ink); }
+.pill.is-on small { color: rgba(253, 247, 242, .62); }
+.opt-card { border-radius: 8px; }
+.opt-card.is-on { border-color: var(--clay); box-shadow: inset 0 0 0 1px var(--clay); }
+.check input:checked { background: var(--ink); border-color: var(--ink); }
+
+/* search / chips */
+.chip { background: #FFFDFB; }
+.chip:hover { border-color: var(--pink); }
+
+/* mobile hero */
+@media (max-width: 980px) {
+  .hero__media--art { aspect-ratio: auto; max-height: 54vh; }
+  .hero__art { height: 54vh; }
+  .hero__media--art img { height: 54vh; object-fit: cover; object-position: 50% 42%; border-radius: 0; border: 0; }
+}

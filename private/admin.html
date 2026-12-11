@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawLoom 订单数据集合 · 管理台</title>
+<style>
+  :root{
+    --paper:#fffdfc; --cream:#fbf7fc; --linen:#f4e9df; --sand:#f4e9df;
+    --ink:#3a3230; --muted:#665450; --line:#e4c8c0; --line-soft:#efdad4;
+    --clay:#874a40; --harbor:#3f7a70; --ok:#43705f; --warn:#a3762f; --bad:#a03c3c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);
+    font:14px/1.55 "PingFang SC","Helvetica Neue",-apple-system,"Microsoft YaHei",sans-serif}
+  a{color:var(--harbor)}
+  .wrap{max-width:1420px;margin:0 auto;padding:24px 20px 70px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+  h1{font-size:21px;margin:0;font-weight:600}
+  .sub{color:var(--muted);font-size:12.5px}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
+    border:1px solid var(--line-soft);background:var(--paper);border-radius:999px;padding:3px 10px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#bbb}
+  .live.on .dot{background:#3fa06a;box-shadow:0 0 0 3px rgba(63,160,106,.15)}
+  .live.off .dot{background:#c0392b}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 12px}
+  input,select,button{font:inherit;color:inherit}
+  input[type=text],input[type=password],input[type=date],select{background:var(--paper);
+    border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+  input[type=text],input[type=password]{min-width:190px}
+  button{cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--paper);padding:6px 13px}
+  button.primary{background:var(--clay);border-color:var(--clay);color:#fff}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+  .card.bad{border-color:#a03c3c;background:#FDF3F1}
+  .card.bad b{color:#a03c3c}
+  .card{background:var(--paper);border:1px solid var(--line-soft);border-radius:12px;padding:11px 14px}
+  .card b{display:block;font-size:21px;font-weight:600;margin-top:2px}
+  .card span{color:var(--muted);font-size:12px}
+  .panel{background:var(--paper);border:1px solid solid var(--line-soft);border-radius:12px;overflow:auto;max-height:62vh}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:middle}
+  th{background:var(--linen);font-weight:600;color:var(--muted);font-size:12px;position:sticky;top:0;z-index:2}
+  tbody tr:hover{background:#fdf7f4}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;
+    border:1px solid var(--line);background:var(--cream);white-space:nowrap}
+  .pill.ok{color:var(--ok);border-color:#b9d7c9;background:#eef7f2}
+  .pill.warn{color:var(--warn);border-color:#e5cf9f;background:#fbf5e6}
+  .pill.bad{color:var(--bad);border-color:#e5b4b4;background:#fbeeee}
+  .muted{color:var(--muted)}
+  .link{color:var(--harbor);cursor:pointer;text-decoration:underline dotted}
+  .row-edit{display:flex;gap:6px;flex-wrap:wrap}
+  .row-edit select,.row-edit input{border:1px solid var(--line);border-radius:6px;padding:2px 5px;font-size:12px;min-width:0}
+  .empty{padding:36px;text-align:center;color:var(--muted)}
+  .toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;padding:10px 15px;
+    border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:340px}
+  .toast.on{opacity:1}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(560px,96vw);background:var(--paper);
+    box-shadow:-20px 0 50px -30px rgba(0,0,0,.5);transform:translateX(102%);transition:.28s;z-index:40;
+    overflow:auto;padding:22px 22px 60px}
+  .drawer.open{transform:none}
+  .drawer h2{font-size:17px;margin:0 0 4px}
+  .kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:13px;margin:10px 0 18px}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0;word-break:break-all}
+  .drawer h3{font-size:14px;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line-soft)}
+  .close{position:absolute;right:16px;top:16px}
+  .ro-note{background:#fbf5e6;border:1px solid #e5cf9f;color:#7a5a1c;border-radius:8px;padding:7px 11px;font-size:12.5px;margin-bottom:12px}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7}
+  code{background:var(--linen);padding:1px 5px;border-radius:4px;font-size:12px}
+  /* 密码框内的眼睛：嵌在输入框右侧，与输入框同底色 */
+  .pw{position:relative;display:inline-flex;align-items:center}
+  .pw input{padding-right:40px}
+  /* button.pw__eye（0,1,1）压过 button / .primary 的通用按钮样式 */
+  button.pw__eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);
+    width:26px;height:26px;min-height:0;margin:0;padding:0;
+    display:grid;place-items:center;border:0;
+    border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}
+  button.pw__eye:hover{color:var(--ink);background:rgba(0,0,0,.05)}
+  button.pw__eye svg{width:16px;height:16px;display:block}
+  .tab{border-radius:8px;padding:6px 14px;background:transparent;border:1px solid transparent}
+  .tab.on{background:var(--paper);border-color:var(--line);font-weight:600}
+  .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:#e5b4b4;color:#7a2020;font-size:11px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px}
+  .box{background:var(--paper);border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px}
+  .box h3{margin:0 0 10px;font-size:14px;color:var(--muted);font-weight:600}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:6px}
+  .bars .bar-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+  .bars .bar-col i{display:block;width:70%;background:#4472C4;border-radius:4px 4px 0 0;min-height:3px}
+  .bars .bar-col span{font-size:10.5px;color:var(--muted)}
+  .chk{border-left:3px solid var(--line);padding:8px 12px;margin-bottom:8px;background:var(--paper);border-radius:0 8px 8px 0}
+  .chk.error{border-left-color:#a03c3c}
+  .chk.warn{border-left-color:#a3762f}
+  .chk.info{border-left-color:#4472C4}
+  .chk b{display:block;font-size:13px}
+  .chk .muted{font-size:12px}
+
+/* ── 分页条 ─────────────────────────────── */
+.pager { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pager button:disabled { opacity: .35; cursor: not-allowed; }
+.pager__info { font-size: 12px; color: var(--muted); padding: 0 6px; }
+.pager__per { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.pager__per select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+
+/* ── 邮件详情弹窗 ───────────────────────────── */
+.mail-view { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+  background: rgba(30,24,22,.42); padding: 20px; }
+.mail-view__box { background: var(--paper); border-radius: 14px; padding: 20px 22px; max-width: 680px; width: 100%;
+  max-height: 86vh; overflow: auto; box-shadow: 0 30px 70px -40px rgba(0,0,0,.5); }
+.mail-view__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.mail-view__body { white-space: pre-wrap; font-family: var(--mono); font-size: 12px; line-height: 1.6;
+  background: var(--cream); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 12px 0; }
+.mail-view__preview { width: 100%; height: 520px; border: 1px solid var(--line); border-radius: 10px; background: #F6E4DE; margin: 12px 0; }
+.mail-view__act { display: flex; gap: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><a href="index.html" style="color:inherit;text-decoration:none" title="返回 PawLoom 首页">PawLoom 订单数据集合</a></h1>
+    <span class="sub">客户下单即入库 · 实时刷新 · 导出给财务 / 物流 / 仓库</span>
+    <span class="live off" id="live"><span class="dot"></span><span id="live-text">未连接</span></span>
+  </header>
+
+  <div class="bar" id="gate">
+    <span class="pw">
+      <input type="password" id="token" placeholder="管理令牌" autocomplete="off">
+      <button type="button" class="pw__eye" data-pw-toggle="token" aria-label="显示密钥"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.7 6.1A10.6 10.6 0 0 1 12 6c6.4 0 10 6 10 6a17.6 17.6 0 0 1-3.4 4M6.2 8.2A17 17 0 0 0 2 12s3.6 6 10 6c1.2 0 2.3-.2 3.3-.5"/><path d="M9.7 9.8a2.7 2.7 0 0 0 3.7 3.8"/></svg></button>
+    </span>
+    <button class="primary" id="login">进入</button>
+    <span class="sub" id="gate-note">令牌在 <code>data/admin-token.txt</code>（主令牌，可编辑）/ <code>data/view-token.txt</code>（只读 + 导出，可分发给管理人员）</span>
+  </div>
+
+  <div id="app" hidden>
+    <div class="ro-note" id="ro-note" hidden>当前为<b>只读令牌</b>：可查看与导出，不能修改订单状态。如需编辑请换用主令牌。</div>
+
+    <div class="cards" id="cards"></div>
+
+    <div class="bar" style="margin-top:4px">
+      <button class="tab on" data-tab="orders">订单列表</button>
+      <button class="tab" data-tab="analysis">数据分析</button>
+      <button class="tab" data-tab="emails">账单邮件 <span id="mail-badge" class="badge"></span></button>
+      <button class="tab" data-tab="leads">注册邮箱 <span id="lead-badge" class="badge"></span></button>
+      <button class="tab" data-tab="checks">数据检测 <span id="chk-badge" class="badge"></span></button>
+      <button class="tab" data-tab="reviews">客户评价 <span id="rev-badge" class="badge"></span></button>
+      <span style="flex:1"></span>
+      <span class="muted" id="last-sync"></span>
+    </div>
+
+    <div id="view-reviews" hidden>
+      <div class="panel">
+        <div class="bar">
+          <strong>客户评价</strong>
+          <span class="muted" id="rev-summary"></span>
+          <span style="flex:1"></span>
+          <label class="muted"><input type="checkbox" id="rev-bad-only"> 只看差评（≤3 星）</label>
+        </div>
+        <table>
+          <thead><tr>
+            <th>星标</th><th>商品</th><th>标题</th><th>评论</th><th>客户</th><th>买过</th><th>时间</th>
+          </thead>
+          <tbody id="rev-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-orders">
+      <div class="bar">
+        <input type="text" id="kw" placeholder="搜索订单号 / 邮箱 / 姓名">
+        <select id="filter">
+          <option value="">全部状态</option>
+          <option value="confirmed">已确认</option>
+          <option value="production">生产中</option>
+          <option value="shipped">已发货</option>
+          <option value="delivered">已签收</option>
+          <option value="refunded">已退款</option>
+          <option value="cancelled">已取消</option>
+        </select>
+        <input type="date" id="from" title="起始日期">
+        <span class="muted">至</span>
+        <input type="date" id="to" title="截止日期">
+        <button id="refresh">刷新</button>
+        <button id="clear">清除筛选</button>
+        <span style="flex:1"></span>
+        <a id="xlsx" href="#" download><button class="primary">导出 Excel（三视角分表）</button></a>
+        <a id="flat" href="#" download><button>导出单表明细</button></a>
+        <a id="csv" href="#" download><button>导出 CSV</button></a>
+      </div>
+
+      <div class="panel">
+        <table>
+          <thead><tr>
+            <th>订单号</th><th>下单时间</th><th>付款邮箱</th><th>注册邮箱</th><th>商品</th>
+            <th class="num">小计</th><th class="num">折扣</th><th class="num">运费</th>
+            <th class="num">税费</th><th class="num">定制费</th><th class="num">应付</th>
+            <th>支付</th><th>订单/物流状态</th><th>发货倒计时</th><th>来源</th><th>处理</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>还没有订单。客户在站点下单后会即时出现在这里。</div>
+
+      <div class="pager" id="pager" hidden>
+        <button class="btn btn--ghost btn--sm" id="pg-first">« 首页</button>
+        <button class="btn btn--ghost btn--sm" id="pg-prev">‹ 上一页</button>
+        <span class="pager__info" id="pg-info">—</span>
+        <button class="btn btn--ghost btn--sm" id="pg-next">下一页 ›</button>
+        <button class="btn btn--ghost btn--sm" id="pg-last">末页 »</button>
+        <span style="flex:1"></span>
+        <label class="pager__per">每页
+          <select id="pg-per">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+            <option value="200">200</option>
+          </select> 笔
+        </label>
+      </div>
+    </div>
+
+    <div id="view-emails" hidden>
+      <div class="bar">
+        <span class="fine" id="mail-count"></span>
+        <span class="fine" id="smtp-state"></span>
+        <button class="btn btn--ghost btn--sm" id="mail-setup">绑定发信服务</button>
+        <span class="fine" id="smtp-warn" style="color:#874A40">⚠️ 服务器未配置 SMTP：邮件只会留档，不会真的投递到客户邮箱</span>
+        <input type="email" id="test-mail-to" placeholder="测试收件邮箱" style="max-width:240px">
+        <button class="btn btn--ghost btn--sm" id="test-mail-send">发送测试邮件</button>
+        <span class="fine">付款成功后自动发账单；物流信息更新后自动发通知（会员注册邮箱抄送）。</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>时间</th><th>订单号</th><th>收件人</th><th>抄送</th>
+            <th>主题</th><th>状态</th><th>正文</th>
+          </tr></thead>
+          <tbody id="mail-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-mail-setup" hidden>
+      <div class="box" style="max-width:640px">
+        <h3>绑定发信服务（绑定后账单/物流通知会自动发到客户邮箱）</h3>
+        <p class="fine">两种方式任选其一，都在服务器端保存，不进前端代码。</p>
+        <div class="tabs" style="margin:14px 0">
+          <button class="is-on" data-mprovider="resend">邮件 API（推荐 · 只要一个 Key）</button>
+          <button data-mprovider="smtp">SMTP（邮箱授权码）</button>
+        </div>
+        <div id="mp-resend">
+          <p class="fine">1) 打开 resend.com，用你的邮箱注册并验证<br>
+             2) 点「API Keys → Create API Key」，复制那串 <code>re_...</code><br>
+             3) 粘贴到下面，点「保存并测试」</p>
+          <label class="field"><span>Resend API Key</span><input id="mp-resend-key" placeholder="re_xxxxxxxxxxxx" autocomplete="off"></label>
+          <label class="field"><span>发件人（From）</span><input id="mp-resend-from" placeholder="PawLoom Studio &lt;receipts@你的域名&gt;"></label>
+        </div>
+        <div id="mp-smtp" hidden>
+          <p class="fine">QQ 邮箱：设置 → 账户 → POP3/SMTP 服务 → 开启 → 生成授权码（不是登录密码）<br>
+             163/126：设置 → POP3/SMTP → 开启 → 客户端授权密码</p>
+          <label class="field"><span>SMTP 服务器</span><input id="mp-smtp-host" placeholder="smtp.qq.com"></label>
+          <div class="field-row">
+            <label class="field"><span>端口</span><input id="mp-smtp-port" type="number" value="465"></label>
+            <label class="field"><span>账号</span><input id="mp-smtp-user" placeholder="you@example.com"></label>
+          </div>
+          <label class="field"><span>授权码 / 密码</span><input id="mp-smtp-pass" type="password" placeholder="授权码" autocomplete="new-password"></label>
+        </div>
+        <label class="field"><span>测试收件邮箱</span><input id="mp-test-to" placeholder="you@example.com"></label>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+          <button class="btn btn--ink btn--sm" id="mp-save">保存并测试</button>
+          <button class="btn btn--ghost btn--sm" id="mp-net">检测服务器出网</button>
+          <span class="fine" id="mp-msg"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-leads" hidden>
+      <div class="bar">
+        <input type="text" id="lead-kw" placeholder="搜索注册邮箱 / 姓名">
+        <span class="fine" id="lead-count"></span>
+        <a id="lead-export" href="#" download><button class="btn btn--ghost btn--sm">导出邮箱</button></a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>注册邮箱</th><th>昵称</th><th>宠物</th><th>来源</th><th>注册时间</th>
+            <th class="num">已下单</th><th>IP</th><th>处理</th>
+          </tr></thead>
+          <tbody id="lead-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-analysis" hidden></div>
+    <div id="view-checks" hidden></div>
+
+    <p class="hint">
+      实时机制：客户在结账页点击提交 → 订单即刻写入后端 → 服务端通过 SSE 推送 → 本窗口自动刷新，无需手动刷新页面。<br>
+      导出内容与桌面文件 <code>独立站订单信息汇总表_多维度分表.xlsx</code> 结构一致（财务信息 / 客户与物流 / 发货商信息 / 字段说明）。
+    </p>
+  </div>
+</div>
+
+<div class="drawer" id="drawer">
+  <button class="close" id="drawer-close">关闭</button>
+  <div id="drawer-body"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const qs = new URLSearchParams(location.search);
+  let token = qs.get("token") || localStorage.getItem("pl_admin_token") || "";
+  let readOnly = false;
+  let es = null, pollTimer = null, lastVersion = -1;
+  const $ = s => document.querySelector(s);
+
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3200);
+  }
+  const money = v => (v == null || v === "" ? "" : "$" + Number(v).toFixed(2));
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmtTime = s => (s || "").slice(0, 16).replace("T", " ");
+
+  const STATUS = { confirmed: ["已确认", "warn"], production: ["生产中", "warn"], shipped: ["已发货", ""],
+                   delivered: ["已签收", "ok"], refunded: ["已退款", "bad"], cancelled: ["已取消", "bad"] };
+  const PAY = { pending: ["待付款", "warn"], paid: ["已付款", "ok"], failed: ["失败", "bad"], refunded: ["已退款", "bad"] };
+  const LOGI = { pending: ["待发货", "warn"], shipped: ["运输中", ""], delivered: ["已送达", "ok"], returned: ["已退回", "bad"] };
+
+  /* 公网代理靠 sharecode 路由：漏掉它接口会 403，管理台就一片空白 */
+  const SHARE = qs.get("sharecode") || localStorage.getItem("pl_sharecode") || "";
+  function withShare(path) {
+    if (!path || !SHARE || /^https?:\/\//i.test(path)) return path;
+    return path + (path.indexOf("?") > -1 ? "&" : "?") + "sharecode=" + encodeURIComponent(SHARE);
+  }
+  async function api(path, opts) {
+    const r = await fetch(withShare(path), Object.assign({ cache: "no-store" }, opts || {}));
+    if (r.status === 403) { toast("分享码缺失或已过期，请在地址后加 ?sharecode=$SHARECODE"); return {}; }
+    return await r.json().catch(() => ({}));
+  }
+
+  function renderPager() {
+    const el = $("#pager");
+    if (!el) return;
+    el.hidden = false;
+    const from = PAGER.total ? (PAGER.page - 1) * PAGER.per + 1 : 0;
+    const to = Math.min(PAGER.total, PAGER.page * PAGER.per);
+    $("#pg-info").textContent = `第 ${from}-${to} 笔 / 共 ${PAGER.total} 笔 · 第 ${PAGER.page}/${PAGER.pages} 页`;
+    $("#pg-first").disabled = PAGER.page <= 1;
+    $("#pg-prev").disabled = PAGER.page <= 1;
+    $("#pg-next").disabled = PAGER.page >= PAGER.pages;
+    $("#pg-last").disabled = PAGER.page >= PAGER.pages;
+  }
+  function gotoPage(n) {
+    const p = Math.min(Math.max(1, n), PAGER.pages);
+    if (p === PAGER.page) return;
+    PAGER.page = p;
+    load();
+  }
+  $("#pg-first").addEventListener("click", () => gotoPage(1));
+  $("#pg-prev").addEventListener("click", () => gotoPage(PAGER.page - 1));
+  $("#pg-next").addEventListener("click", () => gotoPage(PAGER.page + 1));
+  $("#pg-last").addEventListener("click", () => gotoPage(PAGER.pages));
+  $("#pg-per").addEventListener("change", e => { PAGER.per = Number(e.target.value) || 50; PAGER.page = 1; load(); });
+
+  /* ---------------------------------------------------------- 实时通道 */
+  function setLive(state, text) {
+    const el = $("#live");
+    el.classList.toggle("on", state === "on");
+    el.classList.toggle("off", state === "off");
+    $("#live-text").textContent = text;
+  }
+
+  function connectStream() {
+    if (es) { try { es.close(); } catch (e) {} es = null; }
+    if (!("EventSource" in window)) return startPolling();
+    es = new EventSource(withShare("/api/admin/stream?token=" + encodeURIComponent(token)));
+    es.addEventListener("orders", e => {
+      setLive("on", "实时已连接");
+      try {
+        const d = JSON.parse(e.data);
+        if (lastVersion >= 0 && d.version !== lastVersion) {
+          toast("有新订单：" + (d.order_no || "") + "（共 " + d.orders + " 笔）");
+        }
+        lastVersion = d.version;
+        load();
+      } catch (err) { /* 忽略解析错误 */ }
+    });
+    es.onerror = () => {
+      setLive("off", "实时已断开，改为轮询");
+      startPolling();
+    };
+  }
+
+  function startPolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(async () => {
+      const v = await api("/api/admin/version?token=" + encodeURIComponent(token));
+      if (!v.ok) return;
+      if (v.version !== lastVersion) {
+        if (lastVersion >= 0) toast("有新订单：" + (v.order_no || "") + "（共 " + v.orders + " 笔）");
+        lastVersion = v.version;
+        load();
+      }
+    }, 8000);
+  }
+
+  /* ---------------------------------------------------------- 数据加载 */
+  /* 分页状态：订单变多后靠翻页看，筛选/搜索都在服务端做，口径才准 */
+  const PAGER = { page: 1, pages: 1, total: 0, per: 50 };
+
+  function pageQuery() {
+    const status = $("#filter").value;
+    const kw = $("#kw").value.trim();
+    const from = $("#from").value, to = $("#to").value;
+    const p = new URLSearchParams({
+      token: token, page: String(PAGER.page), per_page: String(PAGER.per)
+    });
+    if (status) p.set("status", status);
+    if (kw) p.set("kw", kw);
+    if (from) p.set("from", from);
+    if (to) p.set("to", to);
+    return p.toString();
+  }
+
+  async function load() {
+    const list = await api("/api/admin/orders?" + pageQuery());
+    if (!list.ok) { toast("加载失败，令牌可能已失效"); return; }
+    const orders = list.orders || [];
+    PAGER.page = list.page || 1;
+    PAGER.pages = list.pages || 1;
+    PAGER.total = list.total || 0;
+    renderPager();
+
+    const stats = await api("/api/admin/stats?token=" + encodeURIComponent(token));
+    const st = (stats && stats.stats) || {};
+    const overdue = (stats && stats.ship_overdue) || 0;
+    $("#cards").innerHTML = [
+      ["订单数", st.orders || 0], ["营收合计", money(st.revenue)], ["运费", money(st.shipping)],
+      ["税费", money(st.tax)], ["折扣让利", money(st.discount)], ["定制费", money(st.custom_fee)],
+      ["件数", st.qty || 0], ["在产订单", (stats && stats.in_production) || 0],
+      ["超时未发货", overdue, overdue ? "bad" : ""]
+    ].map(([k, v, cls]) => `<div class="card ${cls || ""}"><span>${k}</span><b>${v}</b></div>`).join("");
+
+    $("#xlsx").href = withShare("/api/admin/export.xlsx?token=" + encodeURIComponent(token));
+    $("#flat").href = withShare("/api/admin/export-flat.xlsx?token=" + encodeURIComponent(token));
+    $("#csv").href = withShare("/api/admin/export.csv?token=" + encodeURIComponent(token));
+    const le = $("#lead-export");
+    if (le) le.href = withShare("/api/admin/export-leads.csv?token=" + encodeURIComponent(token));
+
+    $("#last-sync").textContent = "最后更新 " + new Date().toLocaleTimeString("zh-CN");
+    if (currentTab === "analysis") renderAnalysis();
+    if (currentTab === "checks") renderChecks();
+
+    const tb = $("#rows"); tb.innerHTML = ""; $("#empty").hidden = true;
+    if (!orders.length) { $("#empty").hidden = false; return; }
+    orders.forEach(o => {
+      const so = STATUS[o.order_status] || [o.order_status, ""];
+      const po = PAY[o.payment_status] || [o.payment_status, ""];
+      const lo = LOGI[o.logistics_status] || [o.logistics_status, ""];
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong class="link" data-detail="${esc(o.order_no)}">${esc(o.order_no)}</strong>
+            <div class="muted" style="font-size:11px">${esc(o.customer_name || "")}</div></td>
+        <td class="muted">${esc(fmtTime(o.created_at_local || o.created_at))}</td>
+        <td>${esc(o.customer_email || "")}<div class="muted" style="font-size:11px">${esc(o.customer_phone || "")} ${esc(o.country || "")}</div></td>
+        <td>${o.account_email ? esc(o.account_email) : '<span class="muted">—</span>'}${(o.account_email && o.account_email !== o.customer_email) ? '<div class="muted" style="font-size:11px">与付款邮箱不同</div>' : ""}${o.account_nickname ? `<div style="font-size:11px">昵称：${esc(o.account_nickname)}</div>` : ""}${o.pet_name ? `<div style="font-size:11px">宠物：${esc(o.pet_name)}${o.pet_age ? " · " + esc(o.pet_age) : ""}${o.pet_gender ? " · " + esc(o.pet_gender) : ""}</div>` : ""}</td>
+        <td>${o.items_count || 0} 项 / ${o.total_qty || 0} 件<div class="muted" style="font-size:11px">${esc(o.shipping_method || "")}</div></td>
+        <td class="num">${money(o.subtotal)}</td>
+        <td class="num">${o.discount_amount ? "-" + money(o.discount_amount) : ""}</td>
+        <td class="num">${money(o.shipping_fee)}</td>
+        <td class="num">${money(o.tax_amount)}</td>
+        <td class="num">${money(o.customization_fee)}</td>
+        <td class="num"><strong>${money(o.total_amount)}</strong></td>
+        <td><span class="pill ${po[1]}">${esc(po[0])}</span><div class="muted" style="font-size:11px">${esc(o.payment_method || "")}</div></td>
+        <td><span class="pill ${so[1]}">${esc(so[0])}</span> <span class="pill ${lo[1]}">${esc(lo[0])}</span>
+            <div class="muted" style="font-size:11px">${esc(o.tracking_no || "")}</div></td>
+        <td>${(() => {
+          const cd = o.ship_state || "unpaid";
+          if (cd === "shipped") return '<span class="muted">已发货 ✅</span>';
+          if (cd === "unpaid") return '<span class="muted">未付款</span>';
+          const left = o.ship_hours_left;
+          if (o.ship_overdue) return `<span style="color:#a03c3c;font-weight:600">超时 ${Math.abs(left).toFixed(0)} 小时</span>`
+            + `<div class="muted" style="font-size:11px">应于 ${esc(o.ship_deadline_local || "")} 前发出</div>`;
+          return `<span style="color:#43705f;font-weight:600">还剩 ${Math.max(0, left).toFixed(0)} 小时</span>`
+            + `<div class="muted" style="font-size:11px">截止 ${esc(o.ship_deadline_local || "")}</div>`;
+        })()}</td>
+        <td class="muted">${esc(o.source_channel || "")}<div style="font-size:11px">${esc(o.utm_campaign || "")}</div></td>
+        <td><div class="row-edit">
+          <select data-act="order_status" data-no="${esc(o.order_no)}" ${readOnly ? "disabled" : ""}>
+            ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${o.order_status === k ? "selected" : ""}>${v[0]}</option>`).join("")}
+          </select>
+          <select data-act="logistics_status" data-no="${esc(o.order_no)}" ${readOnly ? "disabled" : ""}>
+            ${Object.entries(LOGI).map(([k, v]) => `<option value="${k}" ${o.logistics_status === k ? "selected" : ""}>${v[0]}</option>`).join("")}
+          </select>
+          <input data-act="tracking_no" data-no="${esc(o.order_no)}" placeholder="运单号" value="${esc(o.tracking_no || "")}" ${readOnly ? "disabled" : ""}>
+          <input data-act="cost_amount" data-no="${esc(o.order_no)}" placeholder="成本" value="${o.cost_amount == null ? "" : o.cost_amount}" ${readOnly ? "disabled" : ""}>
+          ${readOnly ? "" : `<button data-resend="bill" data-no="${esc(o.order_no)}" title="给客户重发账单邮件（本机发出）">重发账单</button>
+          <button data-resend="logistics" data-no="${esc(o.order_no)}" title="给客户重发物流邮件（本机发出）">重发物流</button>`}
+          ${readOnly ? "" : `<button data-save="${esc(o.order_no)}">保存</button>`}
+          ${readOnly ? "" : `<button data-del="${esc(o.order_no)}" title="删除该订单（误单/测试单）">删除</button>`}
+        </div></td>`;
+      tb.appendChild(tr);
+    });
+  }
+
+  /* ---------------------------------------------------------- 分析面板 */
+  /* 账单邮件：付款成功后自动发出的账单留档 */
+  async function renderEmails() {
+    const j = await api("/api/admin/emails?limit=200&token=" + encodeURIComponent(token));
+    const mails = (j && j.emails) || [];
+    window.__mails = mails;
+    $("#mail-count").textContent = `${mails.length} 封`;
+    const warn = $("#smtp-warn");
+    if (warn) {
+      const st = await api("/api/ping");
+      warn.hidden = !!(st && st.smtp_ready);
+    }
+    const badge = $("#mail-badge");
+    if (badge) badge.textContent = mails.length ? String(mails.length) : "";
+    $("#mail-rows").innerHTML = mails.map(m => `
+      <tr>
+        <td class="muted">${esc(fmtTime(m.created_at_local || m.created_at))}</td>
+        <td>${m.order_no ? `<strong class="link">${esc(m.order_no)}</strong>` : '<span class="muted">—</span>'}</td>
+        <td>${esc(m.to_email || "")}</td>
+        <td class="muted">${esc(m.cc_email || "")}</td>
+        <td>${esc(m.subject || "")}</td>
+        <td>${m.status === "sent" ? '<span style="color:#43705f">已发送</span>'
+              : m.status === "failed" ? '<span style="color:#874A40">失败（将被自动重发）</span>'
+              : m.status === "skipped" ? '<span class="muted">已跳过（沙箱测试买家）</span>'
+              : '<span class="muted">仅留档</span>'}</td>
+        <td><button class="btn btn--ghost btn--sm" data-mail-body="${esc(m.id)}">查看</button>
+            <button class="btn btn--ghost btn--sm" data-mail-del="${esc(m.id)}">删除</button></td>
+      </tr>`).join("") || `<tr><td colspan="7" class="muted">还没有发出过账单邮件。</td></tr>`;
+  }
+  /* 绑定发信服务面板 */
+  let mProvider = "resend";
+  document.querySelectorAll("[data-mprovider]").forEach(b => b.addEventListener("click", () => {
+    mProvider = b.dataset.mprovider;
+    document.querySelectorAll("[data-mprovider]").forEach(x => x.classList.toggle("is-on", x === b));
+    $("#mp-resend").hidden = mProvider !== "resend";
+    $("#mp-smtp").hidden = mProvider !== "smtp";
+  }));
+  $("#mail-setup").addEventListener("click", () => {
+    const v = $("#view-mail-setup");
+    v.hidden = !v.hidden;
+    if (!v.hidden) v.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("#mp-net").addEventListener("click", async () => {
+    const btn = $("#mp-net"); btn.textContent = "检测中…";
+    const r = await api("/api/admin/mail-net?token=" + encodeURIComponent(token), { method: "POST" });
+    btn.textContent = "检测服务器出网";
+    $("#mp-msg").textContent = r && r.net
+      ? Object.entries(r.net).filter(([k]) => k !== "ready").map(([k, v]) => `${k}: ${v}`).join(" ｜ ")
+      : "检测失败";
+  });
+  $("#mp-save").addEventListener("click", async () => {
+    const btn = $("#mp-save"); btn.textContent = "保存中…";
+    const body = mProvider === "resend"
+      ? { provider: "resend", key: $("#mp-resend-key").value.trim(), from: $("#mp-resend-from").value.trim() }
+      : { provider: "smtp", host: $("#mp-smtp-host").value.trim(), port: Number($("#mp-smtp-port").value) || 465,
+          user: $("#mp-smtp-user").value.trim(), pass: $("#mp-smtp-pass").value, from: "" };
+    const r = await api("/api/admin/mail-config?token=" + encodeURIComponent(token), { method: "POST", body: JSON.stringify(body) });
+    if (!r || !r.ok) { $("#mp-msg").textContent = "❌ 保存失败：" + ((r && r.error) || "未知错误"); btn.textContent = "保存并测试"; return; }
+    $("#mp-msg").textContent = "✅ 已保存，正在发测试邮件…";
+    const to = ($("#mp-test-to") && $("#mp-test-to").value || "").trim();
+    if (to) {
+      const t = await api("/api/admin/test-email?token=" + encodeURIComponent(token), { method: "POST", body: JSON.stringify({ email: to }) });
+      $("#mp-msg").textContent = t && t.ok ? `✅ 测试邮件已发出到 ${to}` : `❌ ${(t && t.message) || "发送失败"}`;
+    }
+    btn.textContent = "保存并测试";
+    renderEmails();
+  });
+
+  $("#test-mail-send").addEventListener("click", async () => {
+    const to = ($("#test-mail-to") && $("#test-mail-to").value || "").trim();
+    if (!to) { alert("请先填写收件邮箱"); return; }
+    const btn = $("#test-mail-send");
+    btn.textContent = "发送中…";
+    const r = await api("/api/admin/test-email?token=" + encodeURIComponent(token), { method: "POST", body: JSON.stringify({ email: to }) });
+    btn.textContent = "发送测试邮件";
+    const state = $("#smtp-state");
+    if (state) state.textContent = r && r.ok ? "✅ 测试邮件已发出：" + to
+      : "⚠️ " + ((r && r.message) || "发送失败") + (r && r.smtp_configured === false ? "（服务器未配置 SMTP）" : "");
+    renderEmails();
+  });
+  $("#mail-rows").addEventListener("click", async e => {
+    const del = e.target.closest("[data-mail-del]");
+    if (del) {
+      await fetch(withShare("/api/admin/emails/" + encodeURIComponent(del.dataset.mailDel) + "?token=" + encodeURIComponent(token)), { method: "DELETE" });
+      renderEmails();
+      return;
+    }
+    const b = e.target.closest("[data-mail-body]");
+    if (!b) return;
+    const id = b.dataset.mailBody;
+    const m = (window.__mails || []).find(x => String(x.id) === String(id));
+    if (!m) return;
+    showMail(m);
+  });
+
+  /* 邮件详情：可直接复制，或用本机邮件客户端发出（不需要服务器 SMTP）*/
+  function showMail(m) {
+    const to = m.to_email || "";
+    const cc = m.cc_email || "";
+    const subject = m.subject || "";
+    const body = m.body || "";
+    const box = document.createElement("div");
+    box.className = "mail-view";
+    box.innerHTML = `
+      <div class="mail-view__box">
+        <div class="mail-view__head">
+          <strong>${esc(subject)}</strong>
+          <button type="button" class="icon-btn" data-mail-close aria-label="Close">✕</button>
+        </div>
+        <p class="fine">收件人：${esc(to)}${cc ? " ｜ 抄送：" + esc(cc) : ""} ｜ 状态：${esc(m.status)}${m.smtp_configured === false ? "（服务器未配 SMTP，只留档）" : ""}</p>
+        ${m.html ? `<iframe class="mail-view__preview" title="邮件预览" srcdoc="${esc(m.html)}"></iframe>` : ""}
+        <pre class="mail-view__body">${esc(body)}</pre>
+        <div class="mail-view__act">
+          <button type="button" class="btn btn--ink btn--sm" data-mail-send>用邮件客户端发送</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-mail-copy>复制正文</button>
+        </div>
+      </div>`;
+    document.body.appendChild(box);
+    const close = () => box.remove();
+    box.addEventListener("click", e => {
+      if (e.target === box || e.target.closest("[data-mail-close]")) close();
+    });
+    box.querySelector("[data-mail-copy]").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(body); const n = document.createElement("div"); n.textContent = "已复制正文 ✓"; n.className = "toast"; document.body.appendChild(n); setTimeout(()=>n.remove(), 1600); }
+      catch (e) { const t = box.querySelector(".mail-view__body"); if (t) { const r = document.createRange(); r.selectNodeContents(t); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    });
+    box.querySelector("[data-mail-send]").addEventListener("click", () => {
+      const href = "mailto:" + encodeURIComponent(to)
+        + (cc ? "&cc=" + encodeURIComponent(cc) : "")
+        + "&subject=" + encodeURIComponent(subject)
+        + "&body=" + encodeURIComponent(body);
+      window.location.href = href;
+    });
+  }
+
+  /* 注册邮箱集合：注册过、可能还没下单的客户 */
+  let LEADS = [];
+  async function renderLeads() {
+    const j = await api("/api/admin/leads?limit=300&token=" + encodeURIComponent(token));
+    LEADS = (j && j.leads) || [];
+    const kw = (($("#lead-kw") && $("#lead-kw").value) || "").toLowerCase();
+    const rows = LEADS.filter(l => !kw || (l.email || "").toLowerCase().includes(kw) ||
+                                     (l.name || "").toLowerCase().includes(kw));
+    $("#lead-count").textContent = `${rows.length} / ${LEADS.length} 个注册邮箱`;
+    const badge = $("#lead-badge");
+    if (badge) badge.textContent = LEADS.length ? String(LEADS.length) : "";
+    $("#lead-rows").innerHTML = rows.map(l => `
+      <tr>
+        <td><strong>${esc(l.email)}</strong></td>
+        <td>${esc(l.name || "")}</td>
+        <td>${esc([l.pet_name, l.pet_age || "", l.pet_gender].filter(Boolean).join(" · ") || "—")}</td>
+        <td>${esc(l.source || "")}</td>
+        <td class="muted">${esc(fmtTime(l.created_at_local || l.created_at))}</td>
+        <td class="num">${l.has_order ? "是" : '<span class="muted">否</span>'}</td>
+        <td class="muted">${esc(l.ip || "")}</td>
+        <td><button class="btn btn--ghost btn--sm" data-lead-mail="${esc(l.email)}">发邮件</button>
+            <button class="btn btn--ghost btn--sm" data-lead-del="${esc(l.email)}">删除</button></td>
+      </tr>`).join("") || `<tr><td colspan="8" class="muted">还没有人注册。客户在"账户"页注册、或订阅页脚通讯后，这里就会出现。</td></tr>`;
+  }
+  $("#lead-kw").addEventListener("input", () => renderLeads());
+  $("#lead-rows").addEventListener("click", async e => {
+    const del = e.target.closest("[data-lead-del]");
+    if (del) {
+      const email = del.dataset.leadDel;
+      if (!confirm("删除这个注册邮箱？\n" + email)) return;
+      await fetch(withShare("/api/admin/leads/" + encodeURIComponent(email) + "?token=" + encodeURIComponent(token)), { method: "DELETE" });
+      renderLeads();
+    }
+  });
+
+  async function renderAnalysis() {
+    const res = await api("/api/admin/analysis?token=" + encodeURIComponent(token));
+    if (!res.ok) { $("#view-analysis").innerHTML = '<div class="empty">分析数据加载失败</div>'; return; }
+    const a = res.analysis || {};
+    const pct = v => (v == null ? "—" : (v * 100).toFixed(1) + "%");
+    const maxDay = Math.max(1, ...(a.by_day || []).map(d => d.orders));
+    const maxCh = Math.max(1, ...(a.by_channel || []).map(c => c.orders));
+
+    $("#view-analysis").innerHTML = `
+      <div class="cards" style="margin-top:4px">
+        <div class="card"><span>客单价</span><b>${money(a.aov)}</b></div>
+        <div class="card"><span>件单价</span><b>${money(a.avg_value)}</b></div>
+        <div class="card"><span>平均件数</span><b>${a.avg_items ?? 0}</b></div>
+        <div class="card"><span>折扣率</span><b>${pct(a.discount_ratio)}</b></div>
+        <div class="card"><span>运费占比</span><b>${pct(a.shipping_ratio)}</b></div>
+        <div class="card"><span>税费占比</span><b>${pct(a.tax_ratio)}</b></div>
+        <div class="card"><span>定制费占比</span><b>${pct(a.custom_ratio)}</b></div>
+        <div class="card"><span>成本率</span><b>${pct(a.cost_ratio)}</b></div>
+        <div class="card"><span>毛利率</span><b>${pct(a.gross_margin)}</b></div>
+        <div class="card"><span>注册会员</span><b>${a.members ?? 0}</b></div>
+        <div class="card"><span>会员订单</span><b>${a.member_orders ?? 0}</b></div>
+      </div>
+
+      <div class="grid2" style="margin-top:18px">
+        <div class="box">
+          <h3>会员昵称（下单统计）</h3>
+          ${(a.member_nicknames || []).length ? `<table><thead><tr><th>昵称</th><th class="num">订单</th><th class="num">金额</th></tr></thead>
+            <tbody>${a.member_nicknames.map(m => `<tr><td><strong>${esc(m.nickname)}</strong></td><td class="num">${m.orders}</td><td class="num">${money(m.revenue)}</td></tr>`).join("")}</tbody></table>`
+            : '<div class="muted">还没有会员下单数据</div>'}
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="box">
+          <h3>近 7 日订单量</h3>
+          ${(a.by_day || []).length ? `<div class="bars">${a.by_day.map(d => `
+            <div class="bar-col" title="${esc(d.date)} · ${d.orders} 单 · ${money(d.revenue)}">
+              <span>${d.orders}</span>
+              <i style="height:${Math.max(3, Math.round(d.orders / maxDay * 96))}px"></i>
+              <span>${esc(String(d.date).slice(5))}</span>
+            </div>`).join("")}</div>` : '<div class="muted">暂无数据</div>'}
+        </div>
+
+        <div class="box">
+          <h3>来源渠道</h3>
+          ${(a.by_channel || []).length ? `<table><thead><tr><th>渠道</th><th class="num">订单</th><th class="num">营收</th></tr></thead>
+            <tbody>${a.by_channel.map(c => `<tr><td>${esc(c.name)}
+              <div class="bars" style="height:8px;width:120px;margin-top:3px"><div class="bar-col" style="width:100%"><i style="height:${Math.max(2, Math.round(c.orders / maxCh * 8))}px"></i></div></div></td>
+              <td class="num">${c.orders}</td><td class="num">${money(c.revenue)}</td></tr>`).join("")}</tbody></table>`
+            : '<div class="muted">暂无数据</div>'}
+        </div>
+
+        <div class="box">
+          <h3>热销商品（按件数）</h3>
+          ${(a.top_items || []).length ? `<table><thead><tr><th>商品</th><th class="num">件数</th><th class="num">金额</th><th class="num">其中定制费</th></tr></thead>
+            <tbody>${a.top_items.map(i => `<tr><td>${esc(i.name || "")}</td><td class="num">${i.qty}</td>
+              <td class="num">${money(i.revenue)}</td><td class="num">${money(i.custom_fee)}</td></tr>`).join("")}</tbody></table>`
+            : '<div class="muted">暂无数据</div>'}
+        </div>
+
+        <div class="box">
+          <h3>状态分布</h3>
+          <dl class="kv" style="margin:0">
+            <dt>订单状态</dt><dd>${Object.entries(a.by_status || {}).map(([k, v]) => `<span class="pill">${esc(k)} ${v}</span>`).join(" ") || "—"}</dd>
+            <dt>物流状态</dt><dd>${Object.entries(a.by_logistics || {}).map(([k, v]) => `<span class="pill">${esc(k)} ${v}</span>`).join(" ") || "—"}</dd>
+          </dl>
+        </div>
+      </div>`;
+  }
+
+  /* ---------------------------------------------------------- 客户评价 */
+  let REVIEWS = [];
+  async function renderReviews() {
+    const res = await api("/api/admin/reviews?token=" + encodeURIComponent(token));
+    if (!res.ok) { $("#view-reviews").innerHTML = '<div class="empty">评价加载失败</div>'; return; }
+    REVIEWS = res.reviews || [];
+    const bad = REVIEWS.filter(r => Number(r.rating) <= 3).length;
+    const avg = REVIEWS.length ? (REVIEWS.reduce((s, r) => s + Number(r.rating || 0), 0) / REVIEWS.length) : 0;
+    $("#rev-badge").textContent = bad || "";
+    $("#rev-badge").style.display = bad ? "" : "none";
+    const onlyBad = $("#rev-bad-only").checked;
+    const rows = (onlyBad ? REVIEWS.filter(r => Number(r.rating) <= 3) : REVIEWS)
+      .slice().sort((a, b) => (Number(a.rating) - Number(b.rating))
+        || String(b.created_at).localeCompare(String(a.created_at)));
+    const tb = $("#rev-rows"); tb.innerHTML = "";
+    $("#rev-summary").textContent = `${REVIEWS.length} 条 · 平均 ${avg.toFixed(1)} 星 · 差评 ${bad} 条`
+      + (onlyBad ? `（当前只看差评 ✅）` : "");
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="7" class="muted">还没有评价 ✅</td></tr>'; return; }
+    rows.forEach(r => {
+      const low = Number(r.rating) <= 3;
+      const tr = document.createElement("tr");
+      if (low) tr.style.background = "#FDF3F1";
+      tr.innerHTML = `
+        <td><span style="color:${low ? "#a03c3c" : "#B08D3F"};font-weight:600">${"★".repeat(Number(r.rating) || 0)}${"☆".repeat(5 - (Number(r.rating) || 0))}</span>
+            <div class="muted" style="font-size:11px">${Number(r.rating) || 0} 星</div></td>
+        <td>${esc(r.product_id || "")}</td>
+        <td><strong>${esc(r.title || "")}</strong>${low ? '<div class="muted" style="font-size:11px;color:#a03c3c">差评 ⚠️ 需要回复</div>' : ""}</td>
+        <td>${esc(r.body || "")}</td>
+        <td>${esc(r.name || "")}<div class="muted" style="font-size:11px">${esc(r.email || "")}</div></td>
+        <td>${r.verified ? '<span class="pill ok">已购买</span>' : '<span class="muted">—</span>'}</td>
+        <td class="muted">${esc(r.created_at_local || r.created_at || "")}</td>`;
+      tb.appendChild(tr);
+    });
+  }
+
+  /* ---------------------------------------------------------- 数据检测 */
+  async function renderChecks() {
+    const res = await api("/api/admin/checks?token=" + encodeURIComponent(token));
+    if (!res.ok) { $("#view-checks").innerHTML = '<div class="empty">检测数据加载失败</div>'; return; }
+    const list = res.checks || [];
+    const cnt = { error: 0, warn: 0, info: 0 };
+    list.forEach(c => cnt[c.level] = (cnt[c.level] || 0) + 1);
+    $("#chk-badge").textContent = (cnt.error + cnt.warn) || "";
+    $("#chk-badge").style.display = (cnt.error + cnt.warn) ? "" : "none";
+    $("#view-checks").innerHTML = `
+      <div class="box" style="margin-top:4px">
+        <h3>检测结果：阻断 ${cnt.error || 0} 项 · 需关注 ${cnt.warn || 0} 项 · 提示 ${cnt.info || 0} 项</h3>
+        ${list.length ? list.map(c => `
+          <div class="chk ${c.level}">
+            <b>${esc(c.title)}${c.order_no ? ' · ' + esc(c.order_no) : ''}</b>
+            <div class="muted">${esc(c.detail)}</div>
+          </div>`).join("") : '<div class="muted">没有发现异常，数据完整。</div>'}
+      </div>`;
+  }
+
+  /* ---------------------------------------------------------- 订单详情 */
+  async function showDetail(no) {
+    const res = await api("/api/admin/orders/" + encodeURIComponent(no) + "?token=" + encodeURIComponent(token));
+    if (!res.ok) return toast("读取订单详情失败");
+    const o = res.order;
+    const addr = [o.address_line1, o.address_line2, o.city, o.state_region, o.postcode, o.country].filter(Boolean).join(", ");
+    const items = (o.items || []).map(it => `
+      <tr><td>${esc(it.product_name || "")}</td><td>${esc(it.spec_size || "")} / ${esc(it.spec_color || "")}</td>
+      <td class="num">${it.quantity}</td><td class="num">${money(it.unit_price)}</td>
+      <td class="num">${money(it.item_subtotal)}</td><td class="num">${money(it.customization_fee)}</td></tr>`).join("");
+    const events = (o.events || []).map(e => `<div class="muted">${esc(fmtTime(e.created_at))} · ${esc(e.event_type)}${e.to_status ? " → " + esc(e.to_status) : ""}${e.note ? " · " + esc(e.note) : ""}</div>`).join("");
+    $("#drawer-body").innerHTML = `
+      <h2>${esc(o.order_no)}</h2>
+      <div class="muted">下单于 ${esc(fmtTime(o.created_at_local || o.created_at))}</div>
+      <h3>客户与收货</h3>
+      <dl class="kv">
+        <dt>姓名</dt><dd>${esc(o.customer_name || "")}</dd>
+        <dt>邮箱</dt><dd>${esc(o.customer_email || "")}</dd>
+        <dt>电话</dt><dd>${esc(o.customer_phone || "")}</dd>
+        <dt>公司</dt><dd>${esc(o.company_name || "")}</dd>
+        <dt>税号</dt><dd>${esc(o.vat_number || "")}</dd>
+        <dt>地址</dt><dd>${esc(addr)}</dd>
+      </dl>
+      <h3>金额</h3>
+      <dl class="kv">
+        <dt>币种</dt><dd>${esc(o.currency || "")}</dd>
+        <dt>商品小计</dt><dd>${money(o.subtotal)}</dd>
+        <dt>折扣</dt><dd>${o.discount_code ? esc(o.discount_code) + " " : ""}${o.discount_rate != null ? (o.discount_rate * 100).toFixed(0) + "% " : ""}${o.discount_amount != null ? "- " + money(o.discount_amount) : ""}</dd>
+        <dt>运费</dt><dd>${money(o.shipping_fee)}</dd>
+        <dt>税费</dt><dd>${money(o.tax_amount)}</dd>
+        <dt>定制费</dt><dd>${money(o.customization_fee)}</dd>
+        <dt>应付总额</dt><dd><strong>${money(o.total_amount)}</strong></dd>
+        <dt>商品成本</dt><dd>${money(o.cost_amount)}</dd>
+        <dt>支付手续费</dt><dd>${money(o.payment_fee)}</dd>
+        <dt>实收</dt><dd>${money(o.net_payout)}</dd>
+      </dl>
+      <h3>商品明细</h3>
+      <table><thead><tr><th>商品</th><th>规格 / 颜色</th><th class="num">数量</th><th class="num">单价</th><th class="num">小计</th><th class="num">定制费</th></tr></thead>
+      <tbody>${items || '<tr><td colspan="6" class="muted">无明细</td></tr>'}</tbody></table>
+      <h3>支付与物流</h3>
+      <dl class="kv">
+        <dt>付款方式</dt><dd>${esc(o.payment_method || "")}</dd>
+        <dt>付款状态</dt><dd>${esc(o.payment_status || "")}</dd>
+        <dt>支付流水</dt><dd>${esc(o.payment_reference || "")}</dd>
+        <dt>物流方式</dt><dd>${esc(o.shipping_method || "")}</dd>
+        <dt>承运商</dt><dd>${esc(o.shipping_carrier || "")}</dd>
+        <dt>运单号</dt><dd>${esc(o.tracking_no || "")}</dd>
+        <dt>物流状态</dt><dd>${esc(o.logistics_status || "")}</dd>
+        <dt>内部备注</dt><dd>${esc(o.admin_note || "")}</dd>
+      </dl>
+      <h3>处理流水</h3>${events || '<div class="muted">暂无</div>'}`;
+    $("#drawer").classList.add("open");
+  }
+
+  /* ---------------------------------------------------------- 交互 */
+  document.addEventListener("click", async e => {
+    const d = e.target.closest("[data-detail]");
+    if (d) return showDetail(d.dataset.detail);
+    const del = e.target.closest("[data-del]");
+    if (del) {
+      if (!confirm("确认删除订单 " + del.dataset.del + "？该操作不可恢复。")) return;
+      const res = await fetch(withShare("/api/admin/orders/" + encodeURIComponent(del.dataset.del) + "?token=" + encodeURIComponent(token)), {
+        method: "DELETE", headers: { "X-Admin-Token": token }
+      });
+      const j = await res.json().catch(() => ({}));
+      toast(j.ok ? "已删除" : "删除失败（只读令牌不能删除）");
+      if (j.ok) load();
+      return;
+    }
+    /* 一键重发账单 / 物流 ✅ ✅ → 排队给本机发信 ✅ ✅（沙箱自己发是假成功 ✅ ✅）*/
+    const rs = e.target.closest("[data-resend]");
+    if (rs) {
+      const no = rs.dataset.no, kind = rs.dataset.resend;
+      rs.disabled = true;
+      rs.textContent = "排队中…";
+      try {
+        const res = await fetch(withShare("/api/admin/orders/" + encodeURIComponent(no) +
+          "/resend?kind=" + encodeURIComponent(kind) + "&token=" + encodeURIComponent(token)), {
+          method: "POST", headers: { "X-Admin-Token": token }
+        });
+        const j = await res.json().catch(() => ({}));
+        toast(j.ok ? ("已排队" + (kind === "bill" ? "账单" : "物流") + "邮件，约 2 分钟内发出 ✅")
+                   : ("重发失败：" + (j.error || "未知错误")));
+      } catch (err) {
+        toast("重发失败：" + (err && err.message ? err.message : "网络错误"));
+      }
+      rs.disabled = false;
+      rs.textContent = kind === "bill" ? "重发账单" : "重发物流";
+      load();
+      return;
+    }
+    const b = e.target.closest("[data-save]");
+    if (!b) return;
+    const no = b.dataset.save;
+    const row = b.closest("tr");
+    const patch = {};
+    row.querySelectorAll("[data-act]").forEach(el => {
+      const k = el.dataset.act;
+      patch[k] = (k === "cost_amount") ? (el.value === "" ? null : Number(el.value)) : el.value;
+    });
+    const res = await fetch(withShare("/api/admin/orders/" + encodeURIComponent(no) + "?token=" + encodeURIComponent(token)), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ token: token }, patch))
+    });
+    const j = await res.json().catch(() => ({}));
+    toast(j.ok ? "已保存" : "保存失败");
+    if (j.ok) load();
+  });
+
+  let currentTab = "orders";
+  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", async () => {
+    document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+    currentTab = b.dataset.tab;
+    $("#view-orders").hidden = currentTab !== "orders";
+    $("#view-analysis").hidden = currentTab !== "analysis";
+    $("#view-leads").hidden = currentTab !== "leads";
+    $("#view-emails").hidden = currentTab !== "emails";
+    $("#view-checks").hidden = currentTab !== "checks";
+    $("#view-reviews").hidden = currentTab !== "reviews";
+    if (currentTab === "reviews") await renderReviews();
+    if (currentTab === "analysis") await renderAnalysis();
+    if (currentTab === "leads") await renderLeads();
+    if (currentTab === "emails") await renderEmails();
+    if (currentTab === "checks") await renderChecks();
+  }));
+  const revBad = $("#rev-bad-only");
+  if (revBad) revBad.addEventListener("change", () => renderReviews());
+
+  /* 眼睛按钮：显示 / 隐藏密钥 */
+  const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.7 6.1A10.6 10.6 0 0 1 12 6c6.4 0 10 6 10 6a17.6 17.6 0 0 1-3.4 4M6.2 8.2A17 17 0 0 0 2 12s3.6 6 10 6c1.2 0 2.3-.2 3.3-.5"/><path d="M9.7 9.8a2.7 2.7 0 0 0 3.7 3.8"/></svg>';
+  document.querySelectorAll("[data-pw-toggle]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.dataset.pwToggle);
+      if (!input) return;
+      /* 默认是"斜杠眼"（当前隐藏），点一下变睁眼（显示内容），再点变回斜杠 */
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.innerHTML = show ? EYE : EYE_OFF;
+      btn.setAttribute("aria-label", show ? "隐藏密钥" : "显示密钥");
+      input.focus();
+      const caret = input.value.length;
+      input.setSelectionRange(caret, caret);
+    });
+  });
+
+  $("#drawer-close").addEventListener("click", () => $("#drawer").classList.remove("open"));
+  $("#login").addEventListener("click", enter);
+  $("#token").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
+  $("#refresh").addEventListener("click", load);
+  /* 改筛选条件 → 回到第 1 页 */
+  $("#filter").addEventListener("change", () => { PAGER.page = 1; load(); });
+  $("#kw").addEventListener("input", () => {
+    clearTimeout(window._kw);
+    window._kw = setTimeout(() => { PAGER.page = 1; load(); }, 300);
+  });
+  $("#from").addEventListener("change", () => { PAGER.page = 1; load(); });
+  $("#to").addEventListener("change", () => { PAGER.page = 1; load(); });
+  $("#clear").addEventListener("click", () => {
+    $("#kw").value = ""; $("#filter").value = ""; $("#from").value = ""; $("#to").value = "";
+    PAGER.page = 1;
+    load();
+  });
+
+  async function enter() {
+    token = $("#token").value.trim();
+    if (!token) return toast("请输入管理令牌");
+    localStorage.setItem("pl_admin_token", token);
+    const s = await api("/api/admin/stats?token=" + encodeURIComponent(token));
+    if (!s.ok) return toast("令牌无效");
+    readOnly = !!s.readonly;
+    $("#ro-note").hidden = !readOnly;
+    $("#gate").hidden = true; $("#app").hidden = false;
+    lastVersion = -1;
+    connectStream();
+    startPolling();
+    await load();
+  }
+
+  if (token) { $("#token").value = token; enter(); }
+})();
+</script>
+</body>
+</html>
