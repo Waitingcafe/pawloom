@@ -1,11 +1,11 @@
 #!/bin/bash
 # 一键推送开源仓库到 GitHub
-# 前置：gh 已登录（gh auth login）、仓库已在本机 /Users/apple/pawloom-open
+# 前置：gh 已登录（gh auth login）
 set -euo pipefail
 
-REPO_DIR="/Users/apple/pawloom-open"
+REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_NAME="pawloom"
-GH="/Users/apple/bin/gh"
+GH="$(command -v gh)"
 
 cd "$REPO_DIR"
 
